@@ -1,0 +1,12 @@
+<section class="chart-card" aria-label="Évolution de l’occupation">
+  <div class="section-heading">
+    <div><h2>Évolution de l’occupation</h2><p>Lits occupés par service hospitalier</p></div>
+    <span class="period-label">Aujourd’hui</span>
+  </div>
+  <div class="chart-wrap"><canvas #chartCanvas aria-label="Graphique de l'occupation des lits" role="img"></canvas></div>
+  <div class="legend" aria-label="Légende du graphique">
+    @for (code of codes; track code) {
+      @if (visible(code)) { <span [class]="'legend-item ' + code.toLowerCase()"><i></i>{{ labels[code] }}</span> }
+    }
+  </div>
+</section>

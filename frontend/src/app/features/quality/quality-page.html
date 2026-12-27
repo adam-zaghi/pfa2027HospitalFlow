@@ -1,0 +1,18 @@
+<div class="page">
+  <header class="page-heading"><div><h1>Qualité des données</h1><p>Résultats des contrôles effectués sur les événements reçus.</p></div><button class="button secondary" type="button" (click)="load()">Actualiser</button></header>
+  <div class="filters"><label class="field">Service
+    <select [(ngModel)]="serviceCode" (ngModelChange)="load()"><option value="">Tous les services</option><option value="MED">Médecine</option><option value="SUR">Chirurgie</option><option value="PED">Pédiatrie</option></select>
+  </label></div>
+  @if (error) { <p class="error" role="alert">{{ error }}</p> }
+  @if (loaded) {
+    <div class="stats-grid"><div class="stat-card"><span>Événements contrôlés</span><strong>{{ total }}</strong></div><div class="stat-card"><span>Validés</span><strong>{{ accepted }}</strong></div><div class="stat-card"><span>Rejetés · {{ rejectionRate }}</span><strong>{{ rejected }}</strong></div></div>
+  }
+  <section class="panel"><h2>Derniers événements rejetés</h2>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Réception</th><th>Service</th><th>Type</th><th>Identifiant</th><th>Motif</th></tr></thead><tbody>
+      @for (event of rejectedEvents; track $index) { <tr><td>{{ event.receivedAt | date:'dd/MM/yyyy HH:mm:ss' }}</td><td>{{ event.serviceCode || '—' }}</td><td>{{ event.eventType || 'Inconnu' }}</td><td>{{ event.eventId || '—' }}</td><td>{{ event.validationErrors.join(', ') || 'Inconnu' }}</td></tr> }
+      @if (loaded && rejectedEvents.length === 0) { <tr><td colspan="5" class="empty">Aucun rejet enregistré pour ce filtre.</td></tr> }
+    </tbody></table></div>
+    @if (rejected > rejectedEvents.length) { <p class="muted-text">Les 20 rejets les plus récents sont affichés.</p> }
+  </section>
+  <p class="notice">Cette page présente les validations et rejets enregistrés. Le suivi des anomalies métier et leur acquittement restent à implémenter dans quality-service.</p>
+</div>

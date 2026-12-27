@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hospitalflow.local/contracts/events/v1/reference-changed.schema.json",
+  "title": "Existing reference-service outbox event (compatibility shape)",
+  "description": "Forme actuellement publiée par ReferenceChangedEvent; elle ne correspond pas à l'enveloppe commune des événements métier.",
+  "type": "object",
+  "required": ["eventId", "eventType", "serviceCode", "version", "occurredAt", "payload"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": {
+      "enum": [
+        "HOSPITAL_SERVICE_UPDATED",
+        "DATA_SOURCE_ACTIVATED",
+        "DATA_SOURCE_DEACTIVATED"
+      ]
+    },
+    "serviceCode": {
+      "enum": ["MED", "SUR", "PED", "CHI"],
+      "description": "CHI est toléré uniquement pour la sortie actuelle de reference-service et doit être normalisé en SUR à la frontière d'intégration."
+    },
+    "sourceCode": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "version": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Version optimiste de l'agrégat référentiel, et non version du schéma ni séquence Kafka."
+    },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "payload": {
+      "oneOf": [
+        { "$ref": "#/$defs/hospitalServicePayload" },
+        { "$ref": "#/$defs/dataSourcePayload" }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "eventType": { "const": "HOSPITAL_SERVICE_UPDATED" },
+        "payload": { "$ref": "#/$defs/hospitalServicePayload" }
+      }
+    },
+    {
+      "properties": {
+        "eventType": { "enum": ["DATA_SOURCE_ACTIVATED", "DATA_SOURCE_DEACTIVATED"] },
+        "sourceCode": { "type": "string", "minLength": 1 },
+        "payload": { "$ref": "#/$defs/dataSourcePayload" }
+      },
+      "required": ["sourceCode"]
+    }
+  ],
+  "$defs": {
+    "hospitalServicePayload": {
+      "type": "object",
+      "required": ["name", "physicalBeds", "active"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "physicalBeds": { "type": "integer", "minimum": 0 },
+        "active": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "dataSourcePayload": {
+      "type": "object",
+      "required": ["id", "sourceCode", "hospitalServiceCode", "active"],
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "sourceCode": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "hospitalServiceCode": { "enum": ["MED", "SUR", "PED", "CHI"] },
+        "active": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

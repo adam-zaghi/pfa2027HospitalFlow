@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: activity-service
+  profiles:
+    default: local
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: app
+  flyway:
+    default-schema: app
+    schemas: app
+  datasource:
+    driver-class-name: org.postgresql.Driver
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${KAFKA_ACTIVITY_GROUP_ID:activity-service}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+
+hospitalflow:
+  forecast:
+    internal-token: ${FORECAST_INTERNAL_TOKEN:}
+  activity:
+    validated-topic: ${HOSPITAL_VALIDATED_TOPIC:hospital.validated.v1}
+    heartbeat-topic: ${HOSPITAL_HEARTBEAT_TOPIC:hospital.heartbeat.v1}
+    stale-after: 2m
+    reference-url: ${REFERENCE_SERVICE_URL:http://localhost:8082}
+    reference-cache-ttl: 5m
+
+server:
+  port: 8084
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  structured:
+    format:
+      console: ecs

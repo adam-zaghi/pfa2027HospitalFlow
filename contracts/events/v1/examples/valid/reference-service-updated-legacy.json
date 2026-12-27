@@ -1,0 +1,12 @@
+{
+  "eventId": "50000000-0000-4000-8000-000000000001",
+  "eventType": "HOSPITAL_SERVICE_UPDATED",
+  "serviceCode": "CHI",
+  "version": 1,
+  "occurredAt": "2026-12-13T21:00:00Z",
+  "payload": {
+    "name": "Chirurgie",
+    "physicalBeds": 30,
+    "active": true
+  }
+}

@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_HOST_PORT:5432}/${POSTGRES_ACTIVITY_DB:hf_activity}
+    username: ${POSTGRES_ACTIVITY_USER:hf_activity_app}
+    password: ${POSTGRES_ACTIVITY_PASSWORD}
+hospitalflow:
+  activity:
+    websocket:
+      allowed-origin: ${ANGULAR_LOCAL_ORIGIN:http://localhost:4200}

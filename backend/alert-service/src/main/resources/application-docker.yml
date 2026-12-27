@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/${POSTGRES_ALERT_DB:hf_alert}
+    username: ${POSTGRES_ALERT_USER:hf_alert_app}
+    password: ${POSTGRES_ALERT_PASSWORD}
+  kafka:
+    bootstrap-servers: ${KAFKA_DOCKER_BOOTSTRAP_SERVERS:kafka:29092}

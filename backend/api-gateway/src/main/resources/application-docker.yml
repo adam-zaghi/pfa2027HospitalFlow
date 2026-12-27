@@ -1,0 +1,8 @@
+hospitalflow:
+  services:
+    auth: ${AUTH_SERVICE_URL:http://auth-service:8081}
+    reference: ${REFERENCE_SERVICE_URL:http://reference-service:8082}
+    quality: ${QUALITY_SERVICE_URL:http://quality-service:8083}
+    activity: ${ACTIVITY_SERVICE_URL:http://activity-service:8084}
+    alert: ${ALERT_SERVICE_URL:http://alert-service:8085}
+    activity-websocket: ${ACTIVITY_WEBSOCKET_URL:ws://activity-service:8084}

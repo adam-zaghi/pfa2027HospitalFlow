@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.0.0",
+  "eventId": "10000000-0000-4000-8000-000000000016",
+  "traceId": "20000000-0000-4000-8000-000000000016",
+  "sourceId": "SIM-MED",
+  "serviceCode": "MED",
+  "sequence": 6,
+  "eventType": "CAPACITY_CHANGED",
+  "occurredAt": "2026-12-13T22:15:00Z",
+  "payload": {
+    "openedBeds": -1
+  }
+}

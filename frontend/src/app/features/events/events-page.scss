@@ -1,0 +1,13 @@
+.events-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); gap: 14px; align-items: start; }
+.events-layout .panel { min-height: 470px; }
+.data-table tbody tr { cursor: pointer; }
+.detail-panel h2 { overflow-wrap: anywhere; }
+.detail-tabs { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
+.detail-tabs button { padding: 10px 14px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); }
+.detail-tabs button.active { border-color: var(--teal); color: var(--navy); font-weight: 700; }
+.details { margin: 0 0 16px; }
+.details div { display: grid; grid-template-columns: 130px 1fr; gap: 8px; padding: 10px 4px; border-bottom: 1px solid #e8eef2; }
+.details dt { color: var(--muted); }.details dd { margin: 0; overflow-wrap: anywhere; font-weight: 650; }
+.detail-panel h3 { margin: 16px 0 8px; font-size: 16px; }.detail-panel ul { margin: 0 0 16px; }
+.raw-message { max-height: 470px; overflow: auto; padding: 15px; border-radius: 8px; background: #f1f5f8; font-size: 12px; }
+@media (max-width: 1150px) { .events-layout { grid-template-columns: 1fr; } }

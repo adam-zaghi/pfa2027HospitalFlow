@@ -1,0 +1,52 @@
+<app-topbar [updatedAt]="(dashboard?.generatedAt | date:'HH:mm:ss') ?? '—'" [connectionStatus]="connectionStatus" />
+
+<div class="toolbar">
+  <label for="service-filter">Service affiché</label>
+  <p-select inputId="service-filter" class="service-select" [options]="serviceOptions" optionLabel="label" optionValue="value" [(ngModel)]="selectedService" ariaLabel="Filtrer par service" />
+  <span class="period-pill">Aujourd’hui · {{ todayLabel }}</span>
+  <button class="refresh-button" type="button" (click)="refresh()">Actualiser</button>
+</div>
+
+@if (loadError) { <p class="load-error" role="alert">{{ loadError }}</p> }
+@if (dashboard && dashboard.services.length === 0) { <p class="load-error">Aucun service initialisé. Démarrez le simulateur pour afficher les données.</p> }
+
+<div class="kpi-grid" aria-label="Indicateurs d'occupation">
+  <app-kpi-card label="Lits occupés" [value]="occupiedBeds" [detail]="dashboard ? openedBeds + ' lits ouverts' : 'En attente des données'" icon="occupied" />
+  <app-kpi-card label="Places disponibles" [value]="availableBeds" detail="Prêtes à accueillir" icon="available" tone="blue" />
+  <app-kpi-card label="Taux d’occupation" [value]="occupancyRate" detail="Sur la capacité ouverte" icon="rate" tone="violet" />
+  <app-kpi-card label="Admissions aujourd’hui" [value]="dashboard?.admissions ?? '—'" detail="Tous les services" icon="admissions" tone="green" />
+</div>
+
+<div class="middle-grid">
+  <app-occupancy-chart [series]="series" [selectedService]="selectedService" />
+  <app-service-status [services]="visibleServices" />
+</div>
+
+<app-recent-events [events]="visibleEvents" />
+
+<section class="forecast-panel" aria-label="Prévisions d'occupation">
+  <div class="forecast-heading">
+    <div>
+      <h2>Prévisions d’occupation</h2>
+      <p>Référence par persistance : l’occupation actuelle est prolongée aux quatre horizons.</p>
+    </div>
+    <span>Estimations · aucune décision automatique</span>
+  </div>
+  <div class="forecast-grid">
+    @for (service of visibleServices; track service.serviceCode) {
+      <article class="forecast-service">
+        <h3>{{ serviceLabels[service.serviceCode] }}</h3>
+        @if (forecasts[service.serviceCode]; as forecast) {
+          <p class="forecast-date">Calculé le {{ forecast.generatedAt | date:'dd/MM/yyyy à HH:mm' }} · {{ forecast.modelVersion }}</p>
+          <div class="forecast-values">
+            @for (estimate of forecast.estimates; track estimate.horizonMinutes) {
+              <div><span>+{{ estimate.horizonMinutes }} min</span><strong>{{ estimate.occupiedBeds | number:'1.0-1' }}</strong><small>lits estimés</small></div>
+            }
+          </div>
+        } @else {
+          <p class="forecast-unavailable">Aucune prévision disponible pour ce service.</p>
+        }
+      </article>
+    }
+  </div>
+</section>

@@ -1,0 +1,929 @@
+openapi: 3.1.0
+info:
+  title: HospitalFlow API
+  version: 1.0.0
+  description: >-
+    Contrats REST des API existantes et planifiées. Les opérations portent
+    x-owner pour expliciter le microservice propriétaire. Les routes de
+    prédiction sont partiellement implémentées : soumission et lecture de la
+    dernière prévision sont disponibles dans le MVP de persistance ; l'entrée
+    historique de 96 observations reste à réaliser.
+servers:
+  - url: http://localhost:8080
+    description: Gateway locale depuis Windows
+tags:
+  - name: Reference
+  - name: Activity
+  - name: Quality
+  - name: Forecast
+paths:
+  /api/reference/services:
+    get:
+      tags: [Reference]
+      operationId: listHospitalServices
+      x-owner: reference-service
+      summary: Lister les services hospitaliers du référentiel
+      responses:
+        "200":
+          description: Services triés par code.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HospitalService"
+        "500":
+          $ref: "#/components/responses/Problem"
+  /api/reference/services/{code}:
+    parameters:
+      - $ref: "#/components/parameters/ReferenceServiceCode"
+    get:
+      tags: [Reference]
+      operationId: getHospitalService
+      x-owner: reference-service
+      summary: Consulter un service du référentiel
+      responses:
+        "200":
+          description: Service trouvé.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HospitalService"
+        "404":
+          $ref: "#/components/responses/Problem"
+    put:
+      tags: [Reference]
+      operationId: updateHospitalServiceName
+      x-owner: reference-service
+      summary: Modifier le nom avec contrôle de version optimiste
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateHospitalService"
+      responses:
+        "200":
+          description: Service modifié; la version retournée est incrémentée.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HospitalService"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          description: Version périmée.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/reference/sources:
+    get:
+      tags: [Reference]
+      operationId: listDataSources
+      x-owner: reference-service
+      summary: Lister les sources de données du référentiel
+      responses:
+        "200":
+          description: Sources triées par code.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DataSource"
+  /api/reference/sources/{sourceCode}:
+    parameters:
+      - name: sourceCode
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+    get:
+      tags: [Reference]
+      operationId: getDataSource
+      x-owner: reference-service
+      summary: Consulter une source par code
+      responses:
+        "200":
+          description: Source trouvée.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataSource"
+        "404":
+          $ref: "#/components/responses/Problem"
+    patch:
+      tags: [Reference]
+      operationId: setDataSourceActivation
+      x-owner: reference-service
+      summary: Activer ou désactiver une source
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDataSourceActivation"
+      responses:
+        "200":
+          description: État modifié et version du service incrémentée.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataSource"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+  /internal/reference/snapshot:
+    get:
+      tags: [Reference]
+      operationId: getReferenceSnapshot
+      x-owner: reference-service
+      summary: Lire un snapshot cohérent du référentiel pour les services internes
+      description: Route déjà implémentée; elle n'est pas exposée par la Gateway.
+      servers:
+        - url: http://localhost:8082
+          description: reference-service local
+        - url: http://reference-service:8082
+          description: DNS Docker sur le réseau Compose
+      responses:
+        "200":
+          description: Snapshot lu dans une transaction cohérente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferenceSnapshot"
+  /api/dashboard:
+    get:
+      tags: [Activity]
+      operationId: getDashboard
+      x-owner: activity-service
+      summary: Consulter le tableau de bord des trois services
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: État agrégé avec fraîcheur explicite.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+        "503":
+          $ref: "#/components/responses/Problem"
+  /api/dashboard/services/{code}/state:
+    parameters:
+      - $ref: "#/components/parameters/ServiceCode"
+    get:
+      tags: [Activity]
+      operationId: getHospitalServiceState
+      x-owner: activity-service
+      summary: Consulter l'état d'activité courant d'un service
+      responses:
+        "200":
+          description: État connu; stale/unavailable ne sont jamais présentés comme zéro.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HospitalServiceState"
+        "404":
+          $ref: "#/components/responses/Problem"
+  /api/events:
+    get:
+      tags: [Quality]
+      operationId: listReceivedEvents
+      x-owner: quality-service
+      summary: Rechercher les événements reçus et leur résultat de validation
+      parameters:
+        - $ref: "#/components/parameters/ServiceCodeQuery"
+        - name: sourceId
+          in: query
+          schema:
+            type: string
+        - name: eventId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [ACCEPTED, REJECTED]
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Résultats paginés; receivedAt est l'heure de première réception connue.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReceivedEventPage"
+  /api/quality/anomalies:
+    get:
+      tags: [Quality]
+      operationId: listQualityAnomalies
+      x-owner: quality-service
+      summary: Consulter les anomalies techniques et de qualité
+      parameters:
+        - $ref: "#/components/parameters/ServiceCodeQuery"
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [OPEN, ACKNOWLEDGED, RESOLVED]
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Anomalies paginées, sans modifier l'état d'activité.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnomalyPage"
+  /api/history/services/{code}:
+    parameters:
+      - $ref: "#/components/parameters/ServiceCode"
+      - $ref: "#/components/parameters/From"
+      - $ref: "#/components/parameters/To"
+      - $ref: "#/components/parameters/Page"
+      - $ref: "#/components/parameters/PageSize"
+    get:
+      tags: [Activity]
+      operationId: getHospitalServiceHistory
+      x-owner: activity-service
+      summary: Consulter l'historique appliqué d'un service
+      responses:
+        "200":
+          description: Historique ordonné par heure d'application puis version d'état.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HistoryPage"
+        "404":
+          $ref: "#/components/responses/Problem"
+  /internal/v1/services/{code}/prediction-input:
+    servers:
+      - url: http://localhost:8084
+        description: activity-service local; appel interne authentifié, sans Gateway
+      - url: http://activity-service:8084
+        description: activity-service via DNS Docker
+    parameters:
+      - $ref: "#/components/parameters/ServiceCode"
+      - name: asOf
+        in: query
+        required: true
+        description: Borne temporelle explicite; aucune observation postérieure n'est retournée.
+        schema:
+          type: string
+          format: date-time
+    get:
+      tags: [Forecast]
+      operationId: getPredictionInput
+      x-owner: activity-service
+      security:
+        - InternalServiceBearer: []
+      summary: Fournir les 96 observations d'entrée à activity-service
+      responses:
+        "200":
+          description: Fenêtre fiable de 24 heures à pas de 15 minutes.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PredictionInput"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "422":
+          description: Fenêtre absente ou insuffisamment fiable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "503":
+          $ref: "#/components/responses/Problem"
+  /internal/v1/services/{code}/forecasts:
+    servers:
+      - url: http://localhost:8084
+        description: activity-service local; appel interne authentifié, sans Gateway
+      - url: http://activity-service:8084
+        description: activity-service via DNS Docker
+    parameters:
+      - $ref: "#/components/parameters/ServiceCode"
+    post:
+      tags: [Forecast]
+      operationId: submitForecast
+      x-owner: activity-service
+      security:
+        - InternalServiceBearer: []
+      summary: Valider et enregistrer une estimation calculée par forecast-service
+      description: >-
+        L'identité logique est (serviceCode, asOf, modelVersion). Une répétition
+        identique est idempotente; un corps différent pour la même identité
+        retourne 409. Les estimations restent séparées des observations.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForecastSubmission"
+      responses:
+        "201":
+          description: Prévision enregistrée pour la première fois.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Forecast"
+        "200":
+          description: Résultat identique déjà enregistré (retry idempotent).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Forecast"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          description: Clé d'idempotence existante avec un contenu divergent.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+  /api/services/{code}/forecasts/latest:
+    parameters:
+      - $ref: "#/components/parameters/ServiceCode"
+    get:
+      tags: [Forecast]
+      operationId: getLatestForecast
+      x-owner: activity-service
+      security:
+        - BearerAuth: []
+      summary: Consulter la dernière prévision persistée
+      description: >-
+        Le résultat conserve asOf et generatedAt afin que le
+        client puisse signaler une prévision ancienne; aucune valeur n'est
+        inventée si la prédiction est indisponible.
+      responses:
+        "200":
+          description: Dernière prévision persistée, distincte de l'état observé.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Forecast"
+        "404":
+          description: Aucune prévision disponible pour ce service.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    InternalServiceBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Identité de service à service; mécanisme et claims à fixer avant implémentation.
+  parameters:
+    ServiceCode:
+      name: code
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [MED, SUR, PED]
+    ReferenceServiceCode:
+      name: code
+      in: path
+      required: true
+      description: CHI est présent uniquement pour compatibilité avec le référentiel actuellement déployé.
+      schema:
+        type: string
+        enum: [MED, SUR, PED, CHI]
+    ServiceCodeQuery:
+      name: serviceCode
+      in: query
+      schema:
+        type: string
+        enum: [MED, SUR, PED]
+    From:
+      name: from
+      in: query
+      description: Borne inclusive ISO 8601 avec fuseau.
+      schema:
+        type: string
+        format: date-time
+    To:
+      name: to
+      in: query
+      description: Borne exclusive ISO 8601 avec fuseau.
+      schema:
+        type: string
+        format: date-time
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    PageSize:
+      name: size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  responses:
+    Problem:
+      description: Erreur au format RFC 9457 Problem Details.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  schemas:
+    Problem:
+      type: object
+      description: RFC 9457 Problem Details.
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        code:
+          type: string
+      additionalProperties: true
+    HospitalService:
+      type: object
+      required: [code, name, physicalBeds, active, version, createdAt, updatedAt]
+      properties:
+        code:
+          type: string
+          enum: [MED, SUR, PED, CHI]
+          description: CHI n'est conservé que pour refléter les données actuelles de reference-service.
+        name:
+          type: string
+        physicalBeds:
+          type: integer
+          minimum: 0
+        active:
+          type: boolean
+        version:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    UpdateHospitalService:
+      type: object
+      required: [name, version]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        version:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    DataSource:
+      type: object
+      required: [id, sourceCode, hospitalServiceCode, active, hospitalServiceVersion, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        sourceCode:
+          type: string
+        hospitalServiceCode:
+          type: string
+          enum: [MED, SUR, PED, CHI]
+        active:
+          type: boolean
+        hospitalServiceVersion:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    UpdateDataSourceActivation:
+      type: object
+      required: [active, version]
+      properties:
+        active:
+          type: boolean
+        version:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    ReferenceSnapshot:
+      type: object
+      required: [generatedAt, services, sources]
+      properties:
+        generatedAt:
+          type: string
+          format: date-time
+        services:
+          type: array
+          items:
+            $ref: "#/components/schemas/HospitalService"
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/DataSource"
+      additionalProperties: false
+    Dashboard:
+      type: object
+      required: [generatedAt, services, from, to, admissions, discharges]
+      properties:
+        generatedAt:
+          type: string
+          format: date-time
+        from:
+          type: string
+          format: date-time
+        to:
+          type: string
+          format: date-time
+        admissions:
+          type: integer
+          minimum: 0
+        discharges:
+          type: integer
+          minimum: 0
+        services:
+          type: array
+          items:
+            $ref: "#/components/schemas/HospitalServiceState"
+      additionalProperties: false
+    HospitalServiceState:
+      type: object
+      required: [serviceCode, stateVersion, updatedAt, freshness, physicalBeds, openedBeds, occupiedBeds, availableBeds, occupancyRate, lastSequence, pendingRequests]
+      properties:
+        serviceCode:
+          type: string
+          enum: [MED, SUR, PED]
+        stateVersion:
+          type: integer
+          minimum: 0
+        updatedAt:
+          type: [string, "null"]
+          format: date-time
+        freshness:
+          type: string
+          enum: [CURRENT, STALE, UNAVAILABLE]
+        physicalBeds:
+          type: integer
+          minimum: 0
+        openedBeds:
+          type: [integer, "null"]
+          minimum: 0
+        occupiedBeds:
+          type: [integer, "null"]
+          minimum: 0
+        availableBeds:
+          type: integer
+          minimum: 0
+        occupancyRate:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Pourcentage des lits ouverts occupés.
+        lastSequence:
+          type: integer
+          minimum: 1
+        pendingRequests:
+          type: [integer, "null"]
+          minimum: 0
+      additionalProperties: false
+    ReceivedEvent:
+      type: object
+      required: [receivedAt, validationStatus]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        traceId:
+          type: string
+          format: uuid
+        sourceId:
+          type: string
+        serviceCode:
+          type: string
+          description: Valeur brute reçue, éventuellement inconnue du référentiel.
+        sequence:
+          type: integer
+          minimum: 1
+        eventType:
+          type: string
+          description: Valeur brute, éventuellement inconnue du schéma supporté.
+        occurredAt:
+          type: string
+          format: date-time
+        receivedAt:
+          type: string
+          format: date-time
+        validationStatus:
+          type: string
+          enum: [RECEIVED, ACCEPTED, REJECTED]
+        appliedAt:
+          type: string
+          format: date-time
+        rawMessage:
+          type: string
+          description: Contenu brut conservé pour diagnostiquer un message mal formé.
+        payload:
+          type: object
+        validationErrors:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+    ReceivedEventPage:
+      type: object
+      required: [items, page, size, totalItems]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReceivedEvent"
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+        totalItems:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    Anomaly:
+      type: object
+      required: [anomalyId, code, status, detectedAt]
+      properties:
+        anomalyId:
+          type: string
+          format: uuid
+        eventId:
+          type: string
+          format: uuid
+        serviceCode:
+          type: string
+          enum: [MED, SUR, PED]
+        code:
+          type: string
+        detail:
+          type: string
+        status:
+          type: string
+          enum: [OPEN, ACKNOWLEDGED, RESOLVED]
+        detectedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    AnomalyPage:
+      type: object
+      required: [items, page, size, totalItems]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Anomaly"
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+        totalItems:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    HistoryEntry:
+      type: object
+      required: [eventId, eventType, serviceCode, occurredAt, appliedAt, stateVersion]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+        eventType:
+          type: string
+          enum: [INITIAL_STATE, ADMISSION, DISCHARGE, REQUEST_CREATED, REQUEST_CANCELLED, CAPACITY_CHANGED]
+        serviceCode:
+          type: string
+          enum: [MED, SUR, PED]
+        occurredAt:
+          type: string
+          format: date-time
+        appliedAt:
+          type: string
+          format: date-time
+        stateVersion:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+    HistoryPage:
+      type: object
+      required: [items, page, size, totalItems]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/HistoryEntry"
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+        totalItems:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    PredictionInput:
+      type: object
+      description: >-
+        Fenêtre formée uniquement de données d'activité validées et appliquées.
+        Les 96 points couvrent 24 heures à pas de 15 minutes et se terminent à
+        asOf. Les variables cycliques d'heure et de jour sont dérivées des
+        horodatages par forecast-service; aucune observation future ni zéro
+        inventé pour une interruption n'est inclus.
+      required: [serviceCode, asOf, intervalMinutes, observations, dataVersion]
+      properties:
+        serviceCode:
+          type: string
+          enum: [MED, SUR, PED]
+        asOf:
+          type: string
+          format: date-time
+        intervalMinutes:
+          const: 15
+        observations:
+          type: array
+          minItems: 96
+          maxItems: 96
+          items:
+            $ref: "#/components/schemas/PredictionObservation"
+        dataVersion:
+          type: string
+          minLength: 1
+      additionalProperties: false
+    PredictionObservation:
+      type: object
+      required:
+        [observedAt, occupiedBeds, openedBeds, admissions, discharges, pendingRequests, qualityStatus, imputedFields]
+      properties:
+        observedAt:
+          type: string
+          format: date-time
+        occupiedBeds:
+          type: integer
+          minimum: 0
+        openedBeds:
+          type: integer
+          minimum: 0
+        admissions:
+          type: integer
+          minimum: 0
+        discharges:
+          type: integer
+          minimum: 0
+        pendingRequests:
+          type: integer
+          minimum: 0
+        qualityStatus:
+          type: string
+          enum: [RELIABLE, PARTIAL, IMPUTED]
+        imputedFields:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+      additionalProperties: false
+    ForecastSubmission:
+      type: object
+      required: [asOf, modelVersion, inferenceRunId, estimates]
+      properties:
+        asOf:
+          type: string
+          format: date-time
+        modelVersion:
+          type: string
+          minLength: 1
+          maxLength: 128
+        inferenceRunId:
+          type: string
+          format: uuid
+        estimates:
+          $ref: "#/components/schemas/ForecastEstimates"
+      additionalProperties: false
+    ForecastEstimate:
+      type: object
+      required: [horizonMinutes, occupiedBeds]
+      properties:
+        horizonMinutes:
+          type: integer
+          enum: [15, 30, 45, 60]
+        occupiedBeds:
+          type: number
+          minimum: 0
+          description: Estimation non plafonnée à la capacité; elle n'est pas une observation ni une décision.
+      additionalProperties: false
+    ForecastEstimates:
+      type: array
+      description: Exactement une estimation pour chacun des horizons 15, 30, 45 et 60 minutes.
+      minItems: 4
+      maxItems: 4
+      items:
+        $ref: "#/components/schemas/ForecastEstimate"
+      allOf:
+        - contains:
+            properties:
+              horizonMinutes: { const: 15 }
+            required: [horizonMinutes]
+          minContains: 1
+          maxContains: 1
+        - contains:
+            properties:
+              horizonMinutes: { const: 30 }
+            required: [horizonMinutes]
+          minContains: 1
+          maxContains: 1
+        - contains:
+            properties:
+              horizonMinutes: { const: 45 }
+            required: [horizonMinutes]
+          minContains: 1
+          maxContains: 1
+        - contains:
+            properties:
+              horizonMinutes: { const: 60 }
+            required: [horizonMinutes]
+          minContains: 1
+          maxContains: 1
+    Forecast:
+      type: object
+      required: [forecastId, serviceCode, asOf, generatedAt, modelVersion, inferenceRunId, estimates]
+      properties:
+        forecastId:
+          type: string
+          format: uuid
+        serviceCode:
+          type: string
+          enum: [MED, SUR, PED]
+        asOf:
+          type: string
+          format: date-time
+        generatedAt:
+          type: string
+          format: date-time
+        modelVersion:
+          type: string
+          minLength: 1
+          maxLength: 128
+        inferenceRunId:
+          type: string
+          format: uuid
+        estimates:
+          $ref: "#/components/schemas/ForecastEstimates"
+      additionalProperties: false

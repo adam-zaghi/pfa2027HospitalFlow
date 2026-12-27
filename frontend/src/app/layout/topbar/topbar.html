@@ -1,0 +1,13 @@
+<header class="topbar">
+  <div class="heading">
+    <div class="title-line">
+      <h1>Vue en temps réel</h1>
+      <span class="demo-badge">Données du simulateur</span>
+    </div>
+    <p>Suivez l’occupation et la disponibilité des services hospitaliers</p>
+  </div>
+  <div class="snapshot-status" aria-label="État de la connexion">
+    <div><span class="status-dot" [class.offline]="connectionStatus !== 'connected'"></span><strong [class.offline]="connectionStatus !== 'connected'">{{ connectionStatus === 'connected' ? 'Flux connecté' : connectionStatus === 'connecting' ? 'Connexion en cours' : 'Flux déconnecté' }}</strong></div>
+    <span>Mis à jour à {{ updatedAt }}</span>
+  </div>
+</header>

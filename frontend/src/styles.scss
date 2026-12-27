@@ -1,0 +1,25 @@
+@use 'styles/tokens' as tokens;
+@use 'styles/page';
+
+:root {
+  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+  color: tokens.$navy;
+  background: tokens.$background;
+  font-synthesis: none;
+
+  --navy: #{tokens.$navy};
+  --muted: #{tokens.$muted};
+  --teal: #{tokens.$teal};
+  --teal-dark: #{tokens.$teal-dark};
+  --green: #{tokens.$green};
+  --border: #{tokens.$border};
+  --surface: #{tokens.$surface};
+  --background: #{tokens.$background};
+  --sidebar-width: #{tokens.$sidebar-width};
+  --card-radius: #{tokens.$card-radius};
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }

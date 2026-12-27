@@ -1,0 +1,10 @@
+hospitalflow:
+  services:
+    auth: ${AUTH_SERVICE_URL:http://localhost:8081}
+    reference: ${REFERENCE_SERVICE_URL:http://localhost:8082}
+    quality: ${QUALITY_SERVICE_URL:http://localhost:8083}
+    activity: ${ACTIVITY_SERVICE_URL:http://localhost:8084}
+    alert: ${ALERT_SERVICE_URL:http://localhost:8085}
+    activity-websocket: ${ACTIVITY_WEBSOCKET_URL:ws://localhost:8084}
+  gateway:
+    local-allowed-origin: ${ANGULAR_LOCAL_ORIGIN:http://localhost:4200}

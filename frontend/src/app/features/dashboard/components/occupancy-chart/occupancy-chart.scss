@@ -1,0 +1,11 @@
+.chart-card { min-height: 380px; height: 100%; padding: 20px 23px 19px; border: 1px solid var(--border); border-radius: var(--card-radius); background: var(--surface); }
+.section-heading { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+h2 { margin: 0; color: var(--navy); font-size: 22px; letter-spacing: -.6px; }
+p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.period-label { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.chart-wrap { position: relative; height: 254px; margin-top: 17px; }
+.legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 24px; margin-top: 8px; }
+.legend-item { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 550; }
+.legend-item i { display: block; width: 10px; height: 10px; border-radius: 50%; background: #00a98f; }
+.legend-item.sur i { background: #328ab5; }
+.legend-item.ped i { background: #7775c3; }

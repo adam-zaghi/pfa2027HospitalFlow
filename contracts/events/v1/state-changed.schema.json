@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hospitalflow.local/contracts/events/v1/state-changed.schema.json",
+  "title": "Hospital state change v1",
+  "type": "object",
+  "required": ["schemaVersion", "eventId", "traceId", "serviceCode", "stateVersion", "occurredAt", "payload"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "eventId": { "type": "string", "format": "uuid" },
+    "traceId": { "type": "string", "format": "uuid" },
+    "serviceCode": { "enum": ["MED", "SUR", "PED"] },
+    "stateVersion": { "type": "integer", "minimum": 1 },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "payload": {
+      "type": "object",
+      "required": ["openedBeds", "occupiedBeds", "pendingRequests"],
+      "properties": {
+        "openedBeds": { "type": "integer", "minimum": 0 },
+        "occupiedBeds": { "type": "integer", "minimum": 0 },
+        "pendingRequests": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

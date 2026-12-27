@@ -1,0 +1,51 @@
+@gatewayUrl = http://localhost:8080
+@referenceServiceUrl = http://localhost:8082
+@serviceCode = MED
+@sourceCode = SIM-MED
+
+### Lister les services hospitaliers
+GET {{gatewayUrl}}/api/reference/services
+Accept: application/json
+
+### Consulter un service
+GET {{gatewayUrl}}/api/reference/services/{{serviceCode}}
+Accept: application/json
+
+### Modifier le nom (remplacer version par la version courante)
+PUT {{gatewayUrl}}/api/reference/services/{{serviceCode}}
+Content-Type: application/json
+
+{
+  "name": "Médecine interne",
+  "version": 0
+}
+
+### Lister les sources de données
+GET {{gatewayUrl}}/api/reference/sources
+Accept: application/json
+
+### Consulter une source
+GET {{gatewayUrl}}/api/reference/sources/{{sourceCode}}
+Accept: application/json
+
+### Désactiver la source (après le PUT précédent, le service MED vaut version 1)
+PATCH {{gatewayUrl}}/api/reference/sources/{{sourceCode}}
+Content-Type: application/json
+
+{
+  "active": false,
+  "version": 1
+}
+
+### Réactiver la source après vérification de la version courante
+PATCH {{gatewayUrl}}/api/reference/sources/{{sourceCode}}
+Content-Type: application/json
+
+{
+  "active": true,
+  "version": 2
+}
+
+### Snapshot interne (non routé par la Gateway)
+GET {{referenceServiceUrl}}/internal/reference/snapshot
+Accept: application/json

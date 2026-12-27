@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "2.0.0",
+  "eventId": "10000000-0000-4000-8000-000000000019",
+  "traceId": "20000000-0000-4000-8000-000000000019",
+  "sourceId": "SIM-MED",
+  "serviceCode": "MED",
+  "sequence": 8,
+  "eventType": "ADMISSION",
+  "occurredAt": "2026-12-13T23:00:00Z",
+  "payload": {
+    "stayId": "30000000-0000-4000-8000-000000000004"
+  }
+}

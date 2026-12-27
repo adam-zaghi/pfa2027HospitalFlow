@@ -1,0 +1,24 @@
+<section class="events-card" aria-label="Derniers mouvements">
+  <div class="section-heading">
+    <h2><svg data-p-icon="list" [size]="24"></svg>Derniers mouvements</h2>
+    <span class="all-link" aria-disabled="true">Voir tout <svg data-p-icon="arrow-right" [size]="16"></svg></span>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Date et heure métier</th><th>Service</th><th>Type</th><th>Version de l’état</th><th>Statut</th></tr></thead>
+      <tbody>
+        @for (event of events; track event.eventId; let first = $first) {
+          <tr [class.highlight]="first">
+            <td>{{ event.occurredAt | date:'dd/MM HH:mm:ss' }}</td>
+            <td>{{ labels[event.serviceCode] }}</td>
+            <td><span [class]="event.eventType === 'ADMISSION' ? 'type admission' : 'type discharge'">{{ event.eventType === 'ADMISSION' ? '↗' : '↘' }} {{ event.eventType === 'ADMISSION' ? 'Admission' : 'Sortie' }}</span></td>
+            <td>Version {{ event.stateVersion }}</td>
+            <td><span class="applied">✓&nbsp; Appliqué</span></td>
+          </tr>
+        }
+        @if (events.length === 0) { <tr><td colspan="5" class="empty-state">Aucun mouvement appliqué à afficher.</td></tr> }
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer"><span>{{ events.length }} mouvement(s) récent(s)</span><span>Données appliquées par activity-service</span></div>
+</section>

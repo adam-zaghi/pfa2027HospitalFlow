@@ -1,0 +1,14 @@
+{
+  "eventId": "50000000-0000-4000-8000-000000000002",
+  "eventType": "DATA_SOURCE_DEACTIVATED",
+  "serviceCode": "CHI",
+  "sourceCode": "SIM-CHI",
+  "version": 2,
+  "occurredAt": "2026-12-13T21:15:00Z",
+  "payload": {
+    "id": "60000000-0000-4000-8000-000000000001",
+    "sourceCode": "SIM-CHI",
+    "hospitalServiceCode": "CHI",
+    "active": false
+  }
+}

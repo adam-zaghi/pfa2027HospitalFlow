@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_HOST_PORT:5432}/${POSTGRES_ALERT_DB:hf_alert}
+    username: ${POSTGRES_ALERT_USER:hf_alert_app}
+    password: ${POSTGRES_ALERT_PASSWORD}

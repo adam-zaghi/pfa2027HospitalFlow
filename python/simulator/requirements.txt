@@ -1,0 +1,2 @@
+confluent-kafka>=2.6,<3.0
+jsonschema[format]>=4.23,<5.0

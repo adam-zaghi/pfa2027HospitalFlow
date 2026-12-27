@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hospitalflow.local/contracts/events/v1/application-result.schema.json",
+  "title": "Business event application result v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "resultId",
+    "eventId",
+    "traceId",
+    "sourceId",
+    "serviceCode",
+    "sequence",
+    "eventType",
+    "outcome",
+    "receivedAt",
+    "reasonCodes"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "resultId": { "type": "string", "format": "uuid" },
+    "eventId": { "type": "string", "format": "uuid" },
+    "traceId": { "type": "string", "format": "uuid" },
+    "sourceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "serviceCode": { "enum": ["MED", "SUR", "PED"] },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "eventType": {
+      "enum": [
+        "INITIAL_STATE",
+        "ADMISSION",
+        "DISCHARGE",
+        "REQUEST_CREATED",
+        "REQUEST_CANCELLED",
+        "CAPACITY_CHANGED"
+      ]
+    },
+    "outcome": { "enum": ["APPLIED", "DUPLICATE", "REJECTED", "DEFERRED"] },
+    "receivedAt": { "type": "string", "format": "date-time" },
+    "appliedAt": { "type": "string", "format": "date-time" },
+    "reasonCodes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "additionalProperties": false
+}

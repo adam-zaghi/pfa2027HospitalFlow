@@ -1,0 +1,16 @@
+<section class="status-card" aria-label="État des services">
+  <div class="section-heading"><h2>État des services</h2><span class="count">{{ services.length }} services</span></div>
+  <div class="service-list">
+    @for (service of services; track service.serviceCode) {
+      <article class="service-row">
+        <div class="service-head">
+          <div class="service-name"><span [class]="'service-dot ' + service.serviceCode.toLowerCase()"></span><strong>{{ labels[service.serviceCode] }}</strong><small>{{ service.serviceCode }}</small></div>
+          <span class="freshness" [class.stale]="service.freshness !== 'CURRENT'">@if (service.freshness === 'CURRENT') { <svg data-p-icon="check-circle" [size]="15"></svg> } {{ service.freshness === 'CURRENT' ? 'À jour' : 'Données anciennes' }}</span>
+        </div>
+        <div class="service-numbers"><strong>{{ service.occupiedBeds }} / {{ service.openedBeds }}</strong><span>{{ service.availableBeds }} lits disponibles</span></div>
+        <div class="track" role="progressbar" [attr.aria-valuenow]="service.occupancyRate" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="labels[service.serviceCode] + ' : taux d’occupation'"><span [class]="service.serviceCode.toLowerCase()" [style.width.%]="service.occupancyRate"></span></div>
+      </article>
+    }
+    @if (services.length === 0) { <p class="empty-state">Aucun état disponible.</p> }
+  </div>
+</section>

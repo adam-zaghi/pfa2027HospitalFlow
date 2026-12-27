@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hospitalflow.local/contracts/events/v1/dead-letter.schema.json",
+  "title": "Dead-letter record v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "deadLetterId",
+    "sourceTopic",
+    "sourcePartition",
+    "sourceOffset",
+    "failureStage",
+    "errorCode",
+    "failedAt",
+    "attempts",
+    "originalValue"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "deadLetterId": { "type": "string", "format": "uuid" },
+    "eventId": { "type": "string", "format": "uuid" },
+    "traceId": { "type": "string", "format": "uuid" },
+    "serviceCode": { "enum": ["MED", "SUR", "PED"] },
+    "sourceTopic": { "type": "string", "minLength": 1 },
+    "sourcePartition": { "type": "integer", "minimum": 0 },
+    "sourceOffset": { "type": "integer", "minimum": 0 },
+    "failureStage": { "enum": ["PARSE", "SCHEMA", "QUALITY", "APPLICATION", "PUBLISH"] },
+    "errorCode": { "type": "string", "minLength": 1 },
+    "failedAt": { "type": "string", "format": "date-time" },
+    "attempts": { "type": "integer", "minimum": 1 },
+    "originalKey": { "type": "string" },
+    "originalValue": { "type": "string" }
+  },
+  "additionalProperties": false
+}

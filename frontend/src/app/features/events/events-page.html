@@ -1,0 +1,55 @@
+<div class="page">
+  <header class="page-heading">
+    <div><h1>Flux d’événements</h1><p>Événements reçus et résultats de validation.</p></div>
+    <button class="button secondary" type="button" (click)="load(result.page)">Actualiser</button>
+  </header>
+
+  <div class="filters">
+    <label class="field">Service
+      <select [(ngModel)]="serviceCode" (ngModelChange)="load()"><option value="">Tous les services</option><option value="MED">Médecine</option><option value="SUR">Chirurgie</option><option value="PED">Pédiatrie</option></select>
+    </label>
+    <label class="field">Statut
+      <select [(ngModel)]="status" (ngModelChange)="load()"><option value="">Tous les statuts</option><option value="ACCEPTED">Validé</option><option value="REJECTED">Rejeté</option></select>
+    </label>
+    <label class="field grow">Identifiant d’événement
+      <input [(ngModel)]="eventId" (keyup.enter)="load()" placeholder="UUID exact" />
+    </label>
+    <button class="button" type="button" (click)="load()">Rechercher</button>
+  </div>
+
+  @if (error) { <p class="error" role="alert">{{ error }}</p> }
+  <div class="events-layout">
+    <section class="panel">
+      <h2>Événements reçus ({{ result.totalItems }})</h2>
+      <div class="table-wrap"><table class="data-table">
+        <thead><tr><th>Heure métier</th><th>Réception</th><th>Service</th><th>Type</th><th>Statut</th></tr></thead>
+        <tbody>
+          @for (event of result.items; track $index) {
+            <tr [class.selected]="$index === selectedIndex" (click)="selectedIndex = $index; detailMode = 'readable'">
+              <td>{{ (event.occurredAt | date:'dd/MM HH:mm:ss') ?? '—' }}</td>
+              <td>{{ event.receivedAt | date:'dd/MM HH:mm:ss' }}</td>
+              <td>{{ event.serviceCode || '—' }}</td>
+              <td>{{ event.eventType || 'Inconnu' }}</td>
+              <td><span class="pill" [class.bad]="event.validationStatus === 'REJECTED'">{{ event.validationStatus === 'ACCEPTED' ? 'Validé' : 'Rejeté' }}</span></td>
+            </tr>
+          }
+          @if (!loading && result.items.length === 0) { <tr><td class="empty" colspan="5">Aucun événement à afficher.</td></tr> }
+        </tbody>
+      </table></div>
+      <div class="pager"><span>Page {{ result.page + 1 }}</span><button class="button secondary" type="button" [disabled]="result.page === 0 || loading" (click)="load(result.page - 1)">Précédent</button><button class="button secondary" type="button" [disabled]="!hasNext || loading" (click)="load(result.page + 1)">Suivant</button></div>
+    </section>
+
+    <section class="panel detail-panel">
+      @if (selected; as event) {
+        <h2>Événement {{ event.eventId || 'sans identifiant' }}</h2>
+        <div class="detail-tabs"><button type="button" [class.active]="detailMode === 'readable'" (click)="detailMode = 'readable'">Vue lisible</button><button type="button" [class.active]="detailMode === 'json'" (click)="detailMode = 'json'">JSON</button></div>
+        @if (detailMode === 'json') { <pre class="raw-message">{{ formattedRaw }}</pre> }
+        @else {
+          <dl class="details"><div><dt>Service</dt><dd>{{ event.serviceCode || '—' }}</dd></div><div><dt>Type</dt><dd>{{ event.eventType || 'Inconnu' }}</dd></div><div><dt>Source</dt><dd>{{ event.sourceId || '—' }}</dd></div><div><dt>Séquence</dt><dd>{{ event.sequence ?? '—' }}</dd></div><div><dt>Heure métier</dt><dd>{{ (event.occurredAt | date:'dd/MM/yyyy HH:mm:ss') ?? '—' }}</dd></div><div><dt>Statut</dt><dd>{{ event.validationStatus === 'ACCEPTED' ? 'Validé par quality-service' : 'Rejeté par quality-service' }}</dd></div></dl>
+          @if (event.validationErrors.length) { <h3>Erreurs de validation</h3><ul>@for (code of event.validationErrors; track code) { <li>{{ code }}</li> }</ul> }
+          <p class="notice">Le statut « Validé » confirme le contrôle qualité. L’application du mouvement est suivie dans l’historique.</p>
+        }
+      } @else { <p class="empty">Sélectionnez un événement pour voir son détail.</p> }
+    </section>
+  </div>
+</div>

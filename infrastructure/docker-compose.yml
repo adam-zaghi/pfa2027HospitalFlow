@@ -1,0 +1,136 @@
+name: ${COMPOSE_PROJECT_NAME:-hospitalflow}
+
+services:
+  postgres:
+    image: postgres:17.12
+    environment:
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:-hf_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD in .env}
+      POSTGRES_DB: postgres
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      POSTGRES_AUTH_DB: ${POSTGRES_AUTH_DB:-hf_auth}
+      POSTGRES_AUTH_USER: ${POSTGRES_AUTH_USER:-hf_auth_app}
+      POSTGRES_AUTH_PASSWORD: ${POSTGRES_AUTH_PASSWORD:?Set POSTGRES_AUTH_PASSWORD in .env}
+      POSTGRES_REFERENCE_DB: ${POSTGRES_REFERENCE_DB:-hf_reference}
+      POSTGRES_REFERENCE_USER: ${POSTGRES_REFERENCE_USER:-hf_reference_app}
+      POSTGRES_REFERENCE_PASSWORD: ${POSTGRES_REFERENCE_PASSWORD:?Set POSTGRES_REFERENCE_PASSWORD in .env}
+      POSTGRES_QUALITY_DB: ${POSTGRES_QUALITY_DB:-hf_quality}
+      POSTGRES_QUALITY_USER: ${POSTGRES_QUALITY_USER:-hf_quality_app}
+      POSTGRES_QUALITY_PASSWORD: ${POSTGRES_QUALITY_PASSWORD:?Set POSTGRES_QUALITY_PASSWORD in .env}
+      POSTGRES_ACTIVITY_DB: ${POSTGRES_ACTIVITY_DB:-hf_activity}
+      POSTGRES_ACTIVITY_USER: ${POSTGRES_ACTIVITY_USER:-hf_activity_app}
+      POSTGRES_ACTIVITY_PASSWORD: ${POSTGRES_ACTIVITY_PASSWORD:?Set POSTGRES_ACTIVITY_PASSWORD in .env}
+      POSTGRES_ALERT_DB: ${POSTGRES_ALERT_DB:-hf_alert}
+      POSTGRES_ALERT_USER: ${POSTGRES_ALERT_USER:-hf_alert_app}
+      POSTGRES_ALERT_PASSWORD: ${POSTGRES_ALERT_PASSWORD:?Set POSTGRES_ALERT_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - |
+          pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}" || exit 1
+          for database in hf_auth hf_reference hf_quality hf_activity hf_alert; do
+            result=$$(psql -U "$${POSTGRES_USER}" -d "$$database" -Atc "SELECT EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = 'app')") || exit 1
+            [ "$$result" = "t" ] || exit 1
+          done
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks:
+      - hospitalflow
+    restart: unless-stopped
+
+  kafka-data-permissions:
+    image: apache/kafka:4.1.1
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - mkdir -p /var/lib/kafka/data && chown "$(id -u appuser):$(id -g appuser)" /var/lib/kafka/data
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    networks:
+      - hospitalflow
+    restart: "no"
+
+  kafka:
+    image: apache/kafka:4.1.1
+    depends_on:
+      kafka-data-permissions:
+        condition: service_completed_successfully
+    environment:
+      CLUSTER_ID: 4L6g3nShT-eMCtK--X86sw
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: HOST://0.0.0.0:9092,DOCKER://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: HOST://localhost:${KAFKA_HOST_PORT:-9092},DOCKER://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,HOST:PLAINTEXT,DOCKER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: DOCKER
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_NUM_PARTITIONS: "3"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    ports:
+      - "127.0.0.1:${KAFKA_HOST_PORT:-9092}:9092"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:29092 >/dev/null 2>&1
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+    networks:
+      - hospitalflow
+    restart: unless-stopped
+
+  kafka-topics-init:
+    image: apache/kafka:4.1.1
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        for topic in \
+          hospital.raw.v1 \
+          hospital.validated.v1 \
+          hospital.quality.result.v1 \
+          hospital.reference.changed.v1 \
+          hospital.application.result.v1 \
+          hospital.state.changed.v1 \
+          hospital.heartbeat.v1 \
+          hospital.alert.changed.v1 \
+          hospital.dead-letter.v1
+        do
+          /opt/kafka/bin/kafka-topics.sh \
+            --bootstrap-server kafka:29092 \
+            --create \
+            --if-not-exists \
+            --topic "$$topic" \
+            --partitions 3 \
+            --replication-factor 1
+        done
+    networks:
+      - hospitalflow
+    restart: "no"
+
+networks:
+  hospitalflow:
+    name: ${COMPOSE_PROJECT_NAME:-hospitalflow}-internal
+    driver: bridge
+
+volumes:
+  postgres_data:
+  kafka_data:

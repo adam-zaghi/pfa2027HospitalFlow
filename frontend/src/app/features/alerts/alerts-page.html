@@ -1,0 +1,12 @@
+<div class="page">
+  <header class="page-heading"><div><h1>Alertes</h1><p>Suivi de l’état courant des services hospitaliers.</p></div><button class="button secondary" type="button" (click)="load()">Actualiser</button></header>
+  <p class="notice">Les règles et notifications d’alerte ne sont pas encore disponibles dans alert-service. Les valeurs ci-dessous sont des indicateurs d’activité, pas des alertes.</p>
+  @if (error) { <p class="error" role="alert">{{ error }}</p> }
+  <section class="panel"><h2>État des services</h2>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Service</th><th>Occupation</th><th>Places disponibles</th><th>Fraîcheur</th></tr></thead><tbody>
+      @for (service of services; track service.serviceCode) { <tr><td>{{ labels[service.serviceCode] }}</td><td>{{ service.occupiedBeds }} / {{ service.openedBeds }}</td><td>{{ service.availableBeds }}</td><td><span class="pill" [class.bad]="service.freshness !== 'CURRENT'">{{ service.freshness === 'CURRENT' ? 'À jour' : 'Données anciennes' }}</span></td></tr> }
+      @if (services.length === 0) { <tr><td class="empty" colspan="4">Aucun état disponible.</td></tr> }
+    </tbody></table></div>
+  </section>
+  <p><a routerLink="/">Voir la vue en temps réel</a></p>
+</div>

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0.0",
+  "eventId": "10000000-0000-4000-8000-000000000013",
+  "traceId": "20000000-0000-4000-8000-000000000013",
+  "sourceId": "SIM-MED",
+  "serviceCode": "MED",
+  "sequence": 3,
+  "eventType": "DISCHARGE",
+  "occurredAt": "2026-12-13T21:30:00Z",
+  "payload": {}
+}

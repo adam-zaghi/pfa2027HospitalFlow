@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0.0",
+  "eventId": "10000000-0000-4000-8000-000000000007",
+  "traceId": "20000000-0000-4000-8000-000000000007",
+  "sourceId": "SIM-MED",
+  "serviceCode": "MED",
+  "sequence": null,
+  "eventType": "HEARTBEAT",
+  "occurredAt": "2026-12-13T22:30:00+00:00",
+  "payload": {}
+}

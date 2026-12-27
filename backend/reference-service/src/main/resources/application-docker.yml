@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/${POSTGRES_REFERENCE_DB:hf_reference}
+    username: ${POSTGRES_REFERENCE_USER:hf_reference_app}
+    password: ${POSTGRES_REFERENCE_PASSWORD}
+  kafka:
+    bootstrap-servers: ${KAFKA_DOCKER_BOOTSTRAP_SERVERS:kafka:29092}

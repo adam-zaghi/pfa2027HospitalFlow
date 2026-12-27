@@ -1,0 +1,18 @@
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 154px;
+  padding: 19px 20px 17px;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(9, 25, 56, .025);
+}
+.kpi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.kpi-label { color: var(--muted); font-size: 15px; font-weight: 600; }
+.icon-box { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: #dff5f1; color: #008e82; }
+.kpi-value { margin-top: 7px; color: var(--navy); font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -1.2px; }
+.kpi-detail { margin-top: 7px; color: #60708b; font-size: 13px; }
+.blue .icon-box { background: #e1f2fa; color: #267ca4; }
+.violet .icon-box { background: #ececff; color: #605bad; }
+.green .icon-box { background: #e3f8e9; color: #15995b; }

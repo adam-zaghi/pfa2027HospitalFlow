@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hospitalflow.local/contracts/events/v1/business-event.schema.json",
+  "title": "HospitalFlow business event v1",
+  "description": "Enveloppe commune des événements bruts et validés, y compris les heartbeats.",
+  "oneOf": [
+    { "$ref": "#/$defs/initialState" },
+    { "$ref": "#/$defs/admission" },
+    { "$ref": "#/$defs/discharge" },
+    { "$ref": "#/$defs/requestCreated" },
+    { "$ref": "#/$defs/requestCancelled" },
+    { "$ref": "#/$defs/capacityChanged" },
+    { "$ref": "#/$defs/heartbeat" }
+  ],
+  "$defs": {
+    "envelope": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "eventId",
+        "traceId",
+        "sourceId",
+        "serviceCode",
+        "sequence",
+        "eventType",
+        "occurredAt",
+        "payload"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "1.0.0",
+          "description": "Version majeure compatible avec le répertoire et le topic v1."
+        },
+        "eventId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Identifiant immuable et unique de cette occurrence métier."
+        },
+        "correctsEventId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Référence facultative à l'événement remplacé ou compensé; ne remplace jamais eventId."
+        },
+        "traceId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Identifiant partagé par les opérations techniques d'une même trace distribuée."
+        },
+        "sourceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9._:-]+$",
+          "description": "Identifiant stable de la source qui a produit le message, par exemple SIM-MED."
+        },
+        "serviceCode": {
+          "enum": ["MED", "SUR", "PED"]
+        },
+        "sequence": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "description": "Séquence métier positive; null pour un heartbeat qui ne participe pas à cet ordre."
+        },
+        "eventType": {
+          "enum": [
+            "INITIAL_STATE",
+            "ADMISSION",
+            "DISCHARGE",
+            "REQUEST_CREATED",
+            "REQUEST_CANCELLED",
+            "CAPACITY_CHANGED",
+            "HEARTBEAT"
+          ]
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Date ISO 8601/RFC 3339 avec fuseau explicite."
+        },
+        "payload": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "businessEnvelope": {
+      "allOf": [
+        { "$ref": "#/$defs/envelope" },
+        {
+          "type": "object",
+          "properties": {
+            "sequence": { "type": "integer", "minimum": 1 }
+          }
+        }
+      ]
+    },
+    "initialState": {
+      "allOf": [
+        { "$ref": "#/$defs/businessEnvelope" },
+        {
+          "type": "object",
+          "properties": {
+            "eventType": { "const": "INITIAL_STATE" },
+            "payload": { "$ref": "#/$defs/initialStatePayload" }
+          },
+          "required": ["eventType", "payload"]
+        }
+      ]
+    },
+    "admission": {
+      "allOf": [
+        { "$ref": "#/$defs/businessEnvelope" },
+        {
+          "type": "object",
+          "properties": {
+            "eventType": { "const": "ADMISSION" },
+            "payload": { "$ref": "#/$defs/admissionPayload" }
+          },
+          "required": ["eventType", "payload"]
+        }
+      ]
+    },
+    "discharge": {
+      "allOf": [
+        { "$ref": "#/$defs/businessEnvelope" },
+        {
+          "type": "object",
+          "properties": {
+            "eventType": { "const": "DISCHARGE" },
+            "payload": { "$ref": "#/$defs/dischargePayload" }
+          },
+          "required": ["eventType", "payload"]
+        }
+      ]
+    },
+    "requestCreated": {
+      "allOf": [
+        { "$ref": "#/$defs/businessEnvelope" },
+        {
+          "type": "object",
+          "properties": {
+            "eventType": { "const": "REQUEST_CREATED" },
+            "payload": { "$ref": "#/$defs/requestPayload" }
+          },
+          "required": ["eventType", "payload"]
+        }
+      ]
+    },
+    "requestCancelled": {
+      "allOf": [
+        { "$ref": "#/$defs/businessEnvelope" },
+        {
+          "type": "object",
+          "properties": {
+            "eventType": { "const": "REQUEST_CANCELLED" },
+            "payload": { "$ref": "#/$defs/requestPayload" }
+          },
+          "required": ["eventType", "payload"]
+        }
+      ]
+    },
+    "capacityChanged": {
+      "allOf": [
+        { "$ref": "#/$defs/businessEnvelope" },
+        {
+          "type": "object",
+          "properties": {
+            "eventType": { "const": "CAPACITY_CHANGED" },
+            "payload": { "$ref": "#/$defs/capacityPayload" }
+          },
+          "required": ["eventType", "payload"]
+        }
+      ]
+    },
+    "heartbeat": {
+      "allOf": [
+        { "$ref": "#/$defs/envelope" },
+        {
+          "type": "object",
+          "properties": {
+            "eventType": { "const": "HEARTBEAT" },
+            "sequence": { "type": "null" },
+            "payload": { "$ref": "#/$defs/heartbeatPayload" }
+          },
+          "required": ["eventType", "sequence", "payload"]
+        }
+      ]
+    },
+    "initialStatePayload": {
+      "type": "object",
+      "required": ["openedBeds", "activeStayIds"],
+      "properties": {
+        "openedBeds": { "type": "integer", "minimum": 0 },
+        "activeStayIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "format": "uuid" }
+        },
+        "pendingRequestIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "format": "uuid" },
+          "description": "Facultatif si la source ne sait pas restaurer les demandes en attente."
+        }
+      },
+      "additionalProperties": false
+    },
+    "admissionPayload": {
+      "type": "object",
+      "required": ["stayId"],
+      "properties": {
+        "stayId": { "type": "string", "format": "uuid" },
+        "requestId": { "type": "string", "format": "uuid" }
+      },
+      "additionalProperties": false
+    },
+    "dischargePayload": {
+      "type": "object",
+      "required": ["stayId"],
+      "properties": {
+        "stayId": { "type": "string", "format": "uuid" }
+      },
+      "additionalProperties": false
+    },
+    "requestPayload": {
+      "type": "object",
+      "required": ["requestId"],
+      "properties": {
+        "requestId": { "type": "string", "format": "uuid" }
+      },
+      "additionalProperties": false
+    },
+    "capacityPayload": {
+      "type": "object",
+      "required": ["openedBeds"],
+      "properties": {
+        "openedBeds": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "heartbeatPayload": {
+      "type": "object",
+      "description": "L'identité de la source et l'heure sont portées par sourceId et occurredAt dans l'enveloppe.",
+      "maxProperties": 0
+    }
+  }
+}

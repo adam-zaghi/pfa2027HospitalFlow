@@ -1,0 +1,15 @@
+<article class="kpi-card" [class]="'kpi-card ' + tone">
+  <div class="kpi-top">
+    <span class="kpi-label">{{ label }}</span>
+    <span class="icon-box" aria-hidden="true">
+      @switch (icon) {
+        @case ('occupied') { <svg data-p-icon="building" [size]="22"></svg> }
+        @case ('available') { <svg data-p-icon="users" [size]="22"></svg> }
+        @case ('rate') { <svg data-p-icon="chart-pie" [size]="22"></svg> }
+        @case ('admissions') { <svg data-p-icon="arrow-up-right" [size]="22"></svg> }
+      }
+    </span>
+  </div>
+  <strong class="kpi-value">{{ value }}</strong>
+  <span class="kpi-detail">{{ detail }}</span>
+</article>

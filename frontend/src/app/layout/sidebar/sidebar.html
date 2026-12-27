@@ -1,0 +1,17 @@
+<aside class="sidebar" aria-label="Navigation principale">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+    <span>HospitalFlow</span>
+  </div>
+
+  <nav class="navigation" aria-label="Pages">
+    <a class="nav-item" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
+      <svg data-p-icon="chart-line" [size]="26"></svg><span>Vue temps réel</span>
+    </a>
+    <a class="nav-item" routerLink="/events" routerLinkActive="active" ariaCurrentWhenActive="page"><svg data-p-icon="bell" [size]="26"></svg><span>Flux d’événements</span></a>
+    <a class="nav-item" routerLink="/quality" routerLinkActive="active" ariaCurrentWhenActive="page"><svg data-p-icon="database" [size]="26"></svg><span>Qualité des données</span></a>
+    <a class="nav-item" routerLink="/history" routerLinkActive="active" ariaCurrentWhenActive="page"><svg data-p-icon="clock" [size]="26"></svg><span>Historique</span></a>
+    <a class="nav-item" routerLink="/alerts" routerLinkActive="active" ariaCurrentWhenActive="page"><svg data-p-icon="exclamation-triangle" [size]="26"></svg><span>Alertes</span></a>
+    <a class="nav-item" routerLink="/administration" routerLinkActive="active" ariaCurrentWhenActive="page"><svg data-p-icon="cog" [size]="26"></svg><span>Administration</span></a>
+  </nav>
+</aside>

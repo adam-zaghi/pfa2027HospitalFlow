@@ -1,0 +1,18 @@
+<div class="page">
+  <header class="page-heading"><div><h1>Administration</h1><p>Services hospitaliers et sources du référentiel.</p></div><button class="button secondary" type="button" (click)="load()">Actualiser</button></header>
+  @if (error) { <p class="error" role="alert">{{ error }}</p> }
+  @if (message) { <p class="notice" role="status">{{ message }}</p> }
+  <p class="notice">Le référentiel utilise actuellement le code CHI pour Chirurgie ; le flux d’activité utilise SUR. Cette correspondance est connue et ne modifie pas les données.</p>
+  <section class="panel"><h2>Services hospitaliers</h2>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Code</th><th>Nom</th><th>Capacité physique</th><th>Statut</th><th>Action</th></tr></thead><tbody>
+      @for (service of services; track service.code) { <tr><td><strong>{{ service.code }}</strong></td><td><input class="name-input" [attr.aria-label]="'Nom du service ' + service.code" [(ngModel)]="names[service.code]" maxlength="120" /></td><td>{{ service.physicalBeds }} lits</td><td><span class="pill" [class.muted]="!service.active">{{ service.active ? 'Actif' : 'Inactif' }}</span></td><td><button class="button secondary" type="button" [disabled]="saving !== '' || names[service.code]?.trim() === service.name" (click)="saveName(service)">Enregistrer</button></td></tr> }
+      @if (services.length === 0) { <tr><td class="empty" colspan="5">Aucun service à afficher.</td></tr> }
+    </tbody></table></div>
+  </section>
+  <section class="panel"><h2>Sources de données</h2>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Code source</th><th>Service</th><th>Statut</th><th>Action</th></tr></thead><tbody>
+      @for (source of sources; track source.sourceCode) { <tr><td>{{ source.sourceCode }}</td><td>{{ source.hospitalServiceCode }}</td><td><span class="pill" [class.muted]="!source.active">{{ source.active ? 'Active' : 'Inactive' }}</span></td><td><button class="button secondary" type="button" [disabled]="saving !== ''" (click)="toggleSource(source)">{{ source.active ? 'Désactiver' : 'Activer' }}</button></td></tr> }
+      @if (sources.length === 0) { <tr><td class="empty" colspan="4">Aucune source à afficher.</td></tr> }
+    </tbody></table></div>
+  </section>
+</div>

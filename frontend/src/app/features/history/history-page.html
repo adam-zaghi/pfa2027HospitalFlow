@@ -1,0 +1,17 @@
+<div class="page">
+  <header class="page-heading"><div><h1>Historique</h1><p>Mouvements réellement appliqués à l’occupation hospitalière.</p></div><button class="button secondary" type="button" (click)="load(result.page)">Actualiser</button></header>
+  <div class="filters">
+    <label class="field">Service<select [(ngModel)]="serviceCode" (ngModelChange)="load()"><option value="MED">Médecine</option><option value="SUR">Chirurgie</option><option value="PED">Pédiatrie</option></select></label>
+    <label class="field">Du<input type="date" [(ngModel)]="fromDate" /></label>
+    <label class="field">Au<input type="date" [(ngModel)]="toDate" /></label>
+    <button class="button" type="button" (click)="load()">Filtrer</button>
+  </div>
+  @if (error) { <p class="error" role="alert">{{ error }}</p> }
+  <section class="panel"><h2>{{ labels[serviceCode] }} · {{ result.totalItems }} mouvement(s)</h2>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Heure métier</th><th>Application</th><th>Type</th><th>Version de l’état</th><th>ID événement</th></tr></thead><tbody>
+      @for (entry of result.items; track entry.eventId) { <tr><td>{{ entry.occurredAt | date:'dd/MM/yyyy HH:mm:ss' }}</td><td>{{ entry.appliedAt | date:'dd/MM/yyyy HH:mm:ss' }}</td><td>{{ label(entry.eventType) }}</td><td>{{ entry.stateVersion }}</td><td>{{ entry.eventId }}</td></tr> }
+      @if (!loading && result.items.length === 0) { <tr><td class="empty" colspan="5">Aucun mouvement pour cette période.</td></tr> }
+    </tbody></table></div>
+    <div class="pager"><span>Page {{ result.page + 1 }}</span><button class="button secondary" type="button" [disabled]="result.page === 0 || loading" (click)="load(result.page - 1)">Précédent</button><button class="button secondary" type="button" [disabled]="!hasNext || loading" (click)="load(result.page + 1)">Suivant</button></div>
+  </section>
+</div>
