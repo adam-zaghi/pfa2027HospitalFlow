@@ -1,0 +1,86 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: |
+            contracts/requirements.txt
+            python/simulator/requirements.txt
+      - run: pip install -r contracts/requirements.txt -r python/simulator/requirements.txt
+      - run: python contracts/validate_contracts.py
+      - run: python -m unittest discover -s python/simulator/tests
+        env:
+          PYTHONPATH: python/simulator
+      - run: python -m unittest discover -s python/forecast-service -p 'test_*.py'
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Conserver le frontend compilé
+        uses: actions/upload-artifact@v4
+        with:
+          name: hospitalflow-frontend
+          path: frontend/dist/hospitalflow-frontend/
+          if-no-files-found: error
+          retention-days: 7
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B -f backend/pom.xml -pl api-gateway,reference-service,quality-service,activity-service -am verify
+      - name: Conserver les applications Java
+        uses: actions/upload-artifact@v4
+        with:
+          name: hospitalflow-backend
+          path: |
+            backend/api-gateway/target/*.jar
+            backend/reference-service/target/*.jar
+            backend/quality-service/target/*.jar
+            backend/activity-service/target/*.jar
+          if-no-files-found: error
+          retention-days: 7
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose --env-file .env.example --project-directory . -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.apps.yml config --quiet
+      - run: docker compose --env-file .env.example --project-directory . -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.apps.yml build
+      - run: docker build -f python/simulator/Dockerfile python
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.9.8'
+      - run: terraform fmt -check
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate

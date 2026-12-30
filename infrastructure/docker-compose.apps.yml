@@ -1,0 +1,110 @@
+services:
+  reference-service:
+    build:
+      context: ./backend
+      args: { SERVICE: reference-service }
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      POSTGRES_REFERENCE_DB: ${POSTGRES_REFERENCE_DB:-hf_reference}
+      POSTGRES_REFERENCE_USER: ${POSTGRES_REFERENCE_USER:-hf_reference_app}
+      POSTGRES_REFERENCE_PASSWORD: ${POSTGRES_REFERENCE_PASSWORD}
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka-topics-init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8082/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 60s
+    networks: [hospitalflow]
+  quality-service:
+    build:
+      context: ./backend
+      args: { SERVICE: quality-service }
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      POSTGRES_QUALITY_DB: ${POSTGRES_QUALITY_DB:-hf_quality}
+      POSTGRES_QUALITY_USER: ${POSTGRES_QUALITY_USER:-hf_quality_app}
+      POSTGRES_QUALITY_PASSWORD: ${POSTGRES_QUALITY_PASSWORD}
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka-topics-init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8083/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 60s
+    networks: [hospitalflow]
+  activity-service:
+    build:
+      context: ./backend
+      args: { SERVICE: activity-service }
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      POSTGRES_ACTIVITY_DB: ${POSTGRES_ACTIVITY_DB:-hf_activity}
+      POSTGRES_ACTIVITY_USER: ${POSTGRES_ACTIVITY_USER:-hf_activity_app}
+      POSTGRES_ACTIVITY_PASSWORD: ${POSTGRES_ACTIVITY_PASSWORD}
+      FORECAST_INTERNAL_TOKEN: ${FORECAST_INTERNAL_TOKEN:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka-topics-init: { condition: service_completed_successfully }
+      reference-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8084/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 60s
+    networks: [hospitalflow]
+  api-gateway:
+    build:
+      context: ./backend
+      args: { SERVICE: api-gateway }
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      reference-service: { condition: service_healthy }
+      quality-service: { condition: service_healthy }
+      activity-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 60s
+    networks: [hospitalflow]
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:4200:80"]
+    depends_on:
+      api-gateway: { condition: service_healthy }
+    networks: [hospitalflow]
+  forecast-service:
+    build:
+      context: ./python
+      dockerfile: forecast-service/Dockerfile
+    environment:
+      ACTIVITY_SERVICE_URL: http://activity-service:8084
+      FORECAST_INTERNAL_TOKEN: ${FORECAST_INTERNAL_TOKEN:-}
+    depends_on:
+      activity-service: { condition: service_healthy }
+    networks: [hospitalflow]
+  simulator:
+    profiles: [simulation]
+    build:
+      context: ./python
+      dockerfile: simulator/Dockerfile
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      ACTIVITY_SERVICE_URL: http://activity-service:8084
+      SIMULATOR_STATE_PATH: /state/.simulator-demo-state.json
+    volumes:
+      - ./python/simulator:/state
+    depends_on:
+      activity-service: { condition: service_healthy }
+      quality-service: { condition: service_healthy }
+      kafka-topics-init: { condition: service_completed_successfully }
+    networks: [hospitalflow]

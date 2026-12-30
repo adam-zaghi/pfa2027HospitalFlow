@@ -63,7 +63,7 @@
 
 - Établir le dépôt Git partagé, le flux de branches et la revue par pull request.
 - Mettre en place le suivi Trello et les pages Confluence de l'équipe.
-- Conteneuriser les composants fonctionnels et compléter Compose sans toucher aux volumes existants.
-- Ajouter une CI GitHub Actions pour les tests, compilations et images.
-- Réaliser un exemple Terraform local isolé des ressources Compose.
+- Vérifier d'autres scénarios métier et la reprise après interruption du parcours Docker avec les données de l'équipe.
+- Exécuter la CI sur le dépôt GitHub de l'équipe et valider les tests et les images sur le runner.
+- Choisir la cible et les autorisations de déploiement avant de compléter la livraison des artefacts par un déploiement CD.
 

@@ -42,6 +42,14 @@ env/
 htmlcov/
 *.egg-info/
 
+# Terraform : le verrou des providers reste versionné
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!*.example.tfvars
+
 # Docker et données locales
 **/postgres-data/
 **/kafka-data/

@@ -8,3 +8,5 @@ spring:
 hospitalflow:
   activity:
     reference-url: ${REFERENCE_SERVICE_URL:http://reference-service:8082}
+    websocket:
+      allowed-origin: ${ANGULAR_LOCAL_ORIGIN:http://localhost:4200}

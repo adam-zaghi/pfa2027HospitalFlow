@@ -10,7 +10,7 @@ import org.springframework.web.cors.reactive.CorsWebFilter;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 
 @Configuration(proxyBeanMethods = false)
-@Profile("local")
+@Profile({"local", "docker"})
 public class LocalCorsConfiguration {
 
     @Bean

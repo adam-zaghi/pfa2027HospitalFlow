@@ -2,6 +2,8 @@
 
 Pour lancer la démonstration locale complète et arrêter ses processus après usage, voir [le guide de présentation](./docs/presentation-realisation.md) et `scripts/run-local.ps1`.
 
+La préparation DevOps académique, les commandes Docker et Terraform et les modèles Git/Trello/Confluence sont décrits dans [le guide DevOps](./docs/devops/GUIDE_DEVOPS.md). Le parcours conteneurisé a été testé avec des données isolées ; la CI distante et les espaces d'équipe restent à connecter.
+
 HospitalFlow est un projet universitaire de fin d’année consacré à la collecte,
 au traitement et à la visualisation en temps réel de flux de données
 hospitalières. Le périmètre métier couvre la médecine, la chirurgie et la
