@@ -1,4 +1,6 @@
 hospitalflow:
+  gateway:
+    local-allowed-origin: ${ANGULAR_LOCAL_ORIGIN:http://localhost:4200}
   services:
     auth: ${AUTH_SERVICE_URL:http://auth-service:8081}
     reference: ${REFERENCE_SERVICE_URL:http://reference-service:8082}

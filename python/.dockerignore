@@ -1,0 +1,5 @@
+**/__pycache__
+**/*.pyc
+**/.simulator*.json
+**/tests
+**/test_*.py

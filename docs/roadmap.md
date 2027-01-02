@@ -46,7 +46,7 @@ vérifiés.
 
 ## Mise à jour
 
-La synthèse `tech.md` et `docs/devops/PROMPT_CODEX_DEVOPS.md` préparent le lot DevOps à confier à l'équipe. Git partagé, images applicatives, CI, Trello/Confluence et Terraform restent à réaliser ; leur périmètre est suivi dans `docs/backlog.md`.
+Le lot DevOps dispose de Dockerfiles, d'un Compose applicatif, d'une CI préparée et d'un exemple Terraform. Le parcours Docker et Terraform ont été vérifiés avec des données isolées ; l'exécution distante de la CI et l'intégration au dépôt partagé restent à faire. Voir `docs/devops/GUIDE_DEVOPS.md` et `docs/backlog.md`. Les espaces Trello et Confluence restent à créer ou connecter.
 
 Le parcours local des composants MVP dispose d'un script de démarrage et d'arrêt vérifié (`scripts/run-local.ps1`) et d'un déroulé de présentation (`docs/presentation-realisation.md`). Les volumes PostgreSQL et Kafka sont conservés après l'arrêt.
 

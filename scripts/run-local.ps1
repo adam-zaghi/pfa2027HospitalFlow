@@ -24,7 +24,8 @@ foreach ($required in @($envFile, $composeFile, $python, (Join-Path $frontendDir
     }
 }
 
-$maven = (Get-Command mvn.cmd -ErrorAction Stop).Source
+$maven = Join-Path $backendDirectory 'mvnw.cmd'
+if (-not (Test-Path -LiteralPath $maven)) { throw "Maven Wrapper introuvable : $maven" }
 $npm = (Get-Command npm.cmd -ErrorAction Stop).Source
 $null = Get-Command docker -ErrorAction Stop
 
