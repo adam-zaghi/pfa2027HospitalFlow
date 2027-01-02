@@ -48,7 +48,19 @@ Ne pas supprimer les volumes. Un essai isolé a vérifié le dashboard des trois
 
 ## CI GitHub Actions
 
-Le fichier `.github/workflows/ci.yml` lance sur push et pull request : contrats et tests Python, compilation Angular, tests Maven avec Testcontainers, construction des images et validation Terraform. Les jobs frontend et backend conservent leurs résultats comme artefacts téléchargeables dans GitHub Actions pendant sept jours. Chaque échec rend le job concerné rouge. La livraison est préparée sous forme d'artefacts ; il n'y a ni publication d'image, ni déploiement automatique. Après connexion au dépôt, consulter l'onglet Actions et corriger tout échec réel avant d'annoncer une CI opérationnelle. Choisir avec l'équipe une destination et des autorisations avant d'ajouter le déploiement.
+Le fichier `.github/workflows/ci.yml` lance sur push et pull request : contrats et tests Python, compilation Angular, tests Maven avec Testcontainers, construction des images et validation Terraform. Les jobs frontend et backend conservent leurs résultats comme artefacts téléchargeables dans GitHub Actions pendant sept jours. Chaque échec rend le job concerné rouge. Le déploiement local est déclenché manuellement après une CI réussie ; il n'y a ni publication d'image ni déploiement distant automatique. Consulter l'onglet Actions pour vérifier le résultat effectif de chaque exécution.
+
+### Livraison sur Docker local
+
+Depuis un clone Git propre au commit testé, avec Docker Desktop démarré, GitHub CLI (`gh`) authentifié et `.env` configuré, le script ci-dessous vérifie que l'exécution CI demandée a réussi pour exactement ce commit. Il construit ensuite les images **localement à partir de ce commit** et démarre Compose. Les images ne proviennent pas des artefacts GitHub ; aucun runner distant n'accède au poste local. Par défaut le simulateur ne démarre pas. L'option `-WithSimulator` exige un état cohérent avec la base ; ne jamais lancer en parallèle le simulateur Windows.
+
+```powershell
+# Remplacer 123456 par l'identifiant numérique d'une exécution CI réussie.
+.\scripts\deploy-local.ps1 -RunId 123456 -VerifyOnly
+.\scripts\deploy-local.ps1 -RunId 123456 -WithSimulator
+```
+
+Par défaut le résultat est recherché dans `elarabisamir/pfa2027HospitalFlow`. Pour utiliser une exécution d'un autre dépôt, ajouter `-GitHubRepository 'proprietaire/depot'`. Le script refuse un clone modifié, une CI en échec ou un commit différent. `-VerifyOnly` vérifie ces conditions et Compose sans démarrer de conteneur. L'arrêt est identique à celui décrit ci-dessus et ne supprime pas les volumes. Cette livraison est déclenchée manuellement sur le poste, après la CI ; elle ne configure pas un déploiement distant automatique.
 
 ## Terraform isolé
 

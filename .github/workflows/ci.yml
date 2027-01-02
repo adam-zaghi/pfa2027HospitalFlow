@@ -84,3 +84,24 @@ jobs:
       - run: terraform fmt -check
       - run: terraform init -backend=false -input=false
       - run: terraform validate
+  delivery-check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier la syntaxe et refuser un clone modifié
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path scripts/deploy-local.ps1), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count) { throw $errors[0] }
+          function docker { throw 'Docker ne doit pas être appelé pendant ce test.' }
+          Set-Content -Path delivery-check.tmp -Value 'test'
+          try {
+            & ./scripts/deploy-local.ps1 -RunId 0 -VerifyOnly
+            throw 'Le script aurait dû refuser un clone modifié.'
+          } catch {
+            if ($_.Exception.Message -notlike '*modifications non enregistrées*') { throw }
+          } finally {
+            Remove-Item -LiteralPath delivery-check.tmp
+          }

@@ -65,5 +65,5 @@
 - Mettre en place le suivi Trello et les pages Confluence de l'équipe.
 - Vérifier d'autres scénarios métier et la reprise après interruption du parcours Docker avec les données de l'équipe.
 - Exécuter la CI sur le dépôt GitHub de l'équipe et valider les tests et les images sur le runner.
-- Choisir la cible et les autorisations de déploiement avant de compléter la livraison des artefacts par un déploiement CD.
+- Valider le script de livraison Docker locale sur le poste de démonstration et documenter tout déploiement distant si l'équipe en choisit un.
 
